@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ทะเบียนสัญญา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F4EE;
+    --paper-raised:#FFFFFF;
+    --ink:#1E2A38;
+    --ink-soft:#5C6B7A;
+    --line:#D8D3C8;
+    --seal:#A13D2B;
+    --seal-soft:#F4E3DE;
+    --amber:#9C7A16;
+    --amber-soft:#F6EED2;
+    --green:#3F6C51;
+    --green-soft:#E3EEE5;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans Thai',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app-shell{
+    max-width:1180px;
+    margin:0 auto;
+    padding:36px 28px 80px;
+  }
+
+  /* ---------- Header ---------- */
+  .masthead{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:18px;
+    margin-bottom:8px;
+  }
+  .masthead h1{
+    font-family:'Noto Serif Thai',serif;
+    font-weight:700;
+    font-size:30px;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+  .masthead .sub{
+    color:var(--ink-soft);
+    font-size:13.5px;
+  }
+  .masthead .count{
+    text-align:right;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .masthead .count .n{
+    font-size:26px;
+    font-weight:600;
+    display:block;
+    line-height:1;
+  }
+  .masthead .count .l{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    letter-spacing:.5px;
+  }
+  .toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:22px 0 18px;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .search{
+    flex:1;
+    min-width:220px;
+    position:relative;
+  }
+  .search input{
+    width:100%;
+    padding:10px 14px;
+    border:1px solid var(--line);
+    background:var(--paper-raised);
+    border-radius:2px;
+    font-family:'Noto Sans Thai',sans-serif;
+    font-size:14px;
+    color:var(--ink);
+  }
+  .search input:focus{outline:2px solid var(--ink); outline-offset:1px;}
+  .btn{
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    padding:10px 18px;
+    font-family:'Noto Sans Thai',sans-serif;
+    font-size:14px;
+    font-weight:600;
+    border-radius:2px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn:hover{background:#101823;}
+  .btn:focus-visible{outline:2px solid var(--seal); outline-offset:2px;}
+  .btn.ghost{
+    background:transparent;
+    color:var(--ink);
+  }
+  .btn.ghost:hover{background:rgba(30,42,56,.06);}
+  .btn.danger{
+    border-color:var(--seal);
+    color:var(--seal);
+    background:transparent;
+  }
+  .btn.danger:hover{background:var(--seal-soft);}
+
+  /* ---------- Registry table ---------- */
+  .registry{
+    border-top:1px solid var(--ink);
+  }
+  .r-row{
+    display:grid;
+    grid-template-columns:44px 1.3fr 1.6fr 1fr 1fr 100px 1.1fr 40px;
+    gap:10px;
+    align-items:center;
+    padding:14px 6px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+  }
+  .r-row:hover{background:rgba(30,42,56,.035);}
+  .r-row.head{
+    cursor:default;
+    font-size:11px;
+    letter-spacing:.6px;
+    color:var(--ink-soft);
+    font-weight:600;
+    padding-top:10px;
+    padding-bottom:10px;
+  }
+  .r-row.head:hover{background:none;}
+  .seal-dot{
+    width:30px;height:30px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    font-weight:600;
+    border:1.5px solid currentColor;
+  }
+  .seal-dot.red{color:var(--seal); background:var(--seal-soft);}
+  .seal-dot.amber{color:var(--amber); background:var(--amber-soft);}
+  .seal-dot.green{color:var(--green); background:var(--green-soft);}
+  .r-no{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13.5px;}
+  .r-parties{font-size:14px;}
+  .r-parties .wbs{display:block; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); margin-top:2px;}
+  .r-value{font-family:'IBM Plex Mono',monospace; font-size:13.5px;}
+  .r-date{font-size:13px; color:var(--ink-soft);}
+  .r-days{font-family:'IBM Plex Mono',monospace; font-size:13px; text-align:right; padding-right:6px;}
+  .r-days.neg{color:var(--seal);}
+  .status-pill{
+    display:inline-block;
+    font-size:12px;
+    padding:3px 9px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .r-del{
+    background:none;border:none;color:var(--ink-soft);cursor:pointer;font-size:16px;
+    padding:4px;
+  }
+  .r-del:hover{color:var(--seal);}
+  .empty-state{
+    padding:60px 20px;
+    text-align:center;
+    color:var(--ink-soft);
+  }
+  .empty-state h3{
+    font-family:'Noto Serif Thai',serif;
+    color:var(--ink);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+
+  /* ---------- Modal (form) ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(20,26,33,.5);
+    display:none;
+    align-items:flex-start;
+    justify-content:center;
+    padding:40px 16px;
+    overflow-y:auto;
+    z-index:50;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--paper-raised);
+    width:100%;
+    max-width:640px;
+    border-radius:3px;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);
+  }
+  .modal-head{
+    padding:22px 26px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .modal-head h2{
+    font-family:'Noto Serif Thai',serif;
+    font-size:20px;
+    margin:0;
+  }
+  .modal-head button{
+    background:none;border:none;font-size:20px;cursor:pointer;color:var(--ink-soft);
+  }
+  .modal-body{padding:24px 26px;}
+  .field-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px 18px;
+  }
+  .field.full{grid-column:1 / -1;}
+  .field label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .field input, .field select{
+    width:100%;
+    padding:9px 11px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    font-family:'Noto Sans Thai',sans-serif;
+    font-size:14px;
+    color:var(--ink);
+    background:var(--paper-raised);
+  }
+  .field input:focus, .field select:focus{outline:2px solid var(--ink); outline-offset:1px;}
+  .modal-foot{
+    padding:18px 26px 24px;
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+  }
+  .hint{font-size:12px; color:var(--ink-soft); margin-top:14px;}
+
+  /* ---------- Detail drawer ---------- */
+  .drawer-overlay{
+    position:fixed; inset:0;
+    background:rgba(20,26,33,.5);
+    display:none;
+    z-index:40;
+  }
+  .drawer-overlay.open{display:block;}
+  .drawer{
+    position:fixed; top:0; right:0; bottom:0;
+    width:420px; max-width:92vw;
+    background:var(--paper-raised);
+    box-shadow:-12px 0 40px rgba(0,0,0,.2);
+    padding:30px 28px;
+    overflow-y:auto;
+  }
+  .drawer-close{
+    background:none;border:none;font-size:20px;cursor:pointer;color:var(--ink-soft);
+    float:right;
+  }
+  .drawer h2{
+    font-family:'Noto Serif Thai',serif;
+    font-size:22px;
+    margin:0 0 2px;
+  }
+  .drawer .sub{color:var(--ink-soft); font-size:13px; margin-bottom:22px;}
+  .drawer dl{margin:0;}
+  .drawer dt{
+    font-size:11px; letter-spacing:.4px; color:var(--ink-soft); font-weight:600;
+    margin-top:16px;
+  }
+  .drawer dd{
+    margin:3px 0 0; font-size:14.5px;
+  }
+  .drawer .actions{
+    margin-top:28px;
+    display:flex;
+    gap:10px;
+  }
+
+  /* ---------- Loading / toast ---------- */
+  .loading-row{padding:40px; text-align:center; color:var(--ink-soft);}
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:var(--paper);
+    padding:10px 20px; border-radius:3px; font-size:13.5px;
+    display:none; z-index:80;
+  }
+  .toast.show{display:block;}
+
+  /* ---------- Print sheet (hidden on screen) ---------- */
+  .print-sheet{display:none;}
+
+  @media print{
+    body *{visibility:hidden;}
+    .print-sheet, .print-sheet *{visibility:visible;}
+    .print-sheet{
+      display:block;
+      position:absolute; top:0; left:0; width:100%;
+    }
+  }
+
+  /* ---------- Tabs ---------- */
+  .tabs{
+    display:flex;
+    gap:4px;
+    margin-top:18px;
+    border-bottom:1px solid var(--line);
+  }
+  .tab-btn{
+    background:none;
+    border:none;
+    border-bottom:2px solid transparent;
+    padding:10px 4px;
+    margin-right:22px;
+    font-family:'Noto Sans Thai',sans-serif;
+    font-size:14.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .tab-btn.active{
+    color:var(--ink);
+    border-bottom-color:var(--seal);
+  }
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  /* ---------- Letter list (simpler card rows) ---------- */
+  .letter-row{
+    display:grid;
+    grid-template-columns:44px 1.4fr 1.6fr 120px 40px;
+    gap:10px;
+    align-items:center;
+    padding:14px 6px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+  }
+  .letter-row:hover{background:rgba(30,42,56,.035);}
+  .letter-row.head{
+    cursor:default;
+    font-size:11px;
+    letter-spacing:.6px;
+    color:var(--ink-soft);
+    font-weight:600;
+    padding-top:10px;
+    padding-bottom:10px;
+  }
+  .letter-row.head:hover{background:none;}
+  .letter-icon{
+    width:30px;height:30px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    border:1.5px solid var(--ink-soft);
+    color:var(--ink-soft);
+    font-size:13px;
+  }
+  .letter-no{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px;}
+  .letter-recipient{font-size:11px;color:var(--ink-soft); margin-top:2px;}
+  .letter-subject{font-size:14px;}
+  .letter-location{font-size:12.5px; color:var(--ink-soft); margin-top:2px;}
+  .letter-date{font-size:13px; color:var(--ink-soft);}
+
+  .field textarea{
+    width:100%;
+    padding:9px 11px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    font-family:'Noto Sans Thai',sans-serif;
+    font-size:14px;
+    color:var(--ink);
+    background:var(--paper-raised);
+    resize:vertical;
+    min-height:64px;
+  }
+  .field textarea:focus{outline:2px solid var(--ink); outline-offset:1px;}
+  .field-note{font-size:11.5px; color:var(--ink-soft); margin-top:4px;}
+
+  /* Letterhead emblem placeholder — deliberately NOT the real PEA logo (trademark) */
+  .emblem-placeholder{
+    width:64px; height:64px;
+    border:1.5px dashed var(--ink-soft);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    font-size:9px;
+    color:var(--ink-soft);
+    line-height:1.3;
+    flex-shrink:0;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+  <div class="masthead">
+    <div>
+      <h1 id="mastheadTitle">ทะเบียนสัญญา</h1>
+      <div class="sub" id="mastheadSub">บันทึกและติดตามสถานะสัญญา — ออกเอกสารสรุปสัญญาเป็น PDF รายฉบับ</div>
+    </div>
+    <div class="count">
+      <span class="n" id="countN">0</span>
+      <span class="l" id="countLabel">รายการทั้งหมด</span>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="contracts">ทะเบียนสัญญา</button>
+    <button class="tab-btn" data-tab="letters">หนังสือแจ้งกรรมสิทธิ์ฯ</button>
+  </div>
+
+  <div class="tab-panel active" id="panel-contracts">
+  <div class="toolbar">
+    <div class="search">
+      <input type="text" id="searchInput" placeholder="ค้นหาเลขที่สัญญา, คู่สัญญา, WBS...">
+    </div>
+    <button class="btn ghost" id="exportBtn">ส่งออก CSV</button>
+    <button class="btn ghost" id="syncSheetsBtn">เชื่อมต่อ Google Sheets</button>
+    <button class="btn ghost" id="refreshBtn" title="ดึงข้อมูลล่าสุด (ถ้าเชื่อมโหมดทีมอยู่)">↻ รีเฟรช</button>
+    <button class="btn" id="addBtn">+ เพิ่มสัญญาใหม่</button>
+  </div>
+
+  <div class="registry" id="registry">
+    <div class="r-row head">
+      <div></div>
+      <div>ชื่องาน / เลขที่</div>
+      <div>คู่สัญญา</div>
+      <div>เริ่ม — สิ้นสุด</div>
+      <div>มูลค่า</div>
+      <div style="text-align:right;">เหลือ (วัน)</div>
+      <div>สถานะ</div>
+      <div></div>
+    </div>
+    <div class="loading-row" id="loadingRow">กำลังโหลดข้อมูล…</div>
+  </div>
+  </div>
+
+  <div class="tab-panel" id="panel-letters">
+  <div class="toolbar">
+    <div class="search">
+      <input type="text" id="letterSearchInput" placeholder="ค้นหาเลขที่หนังสือ, ผู้รับ, สถานที่...">
+    </div>
+    <button class="btn ghost" id="exportLetterBtn">ส่งออก CSV</button>
+    <button class="btn" id="addLetterBtn">+ สร้างหนังสือใหม่</button>
+  </div>
+
+  <div class="registry" id="letterRegistry">
+    <div class="letter-row head">
+      <div></div>
+      <div>เลขที่หนังสือ</div>
+      <div>เรื่อง / เรียน</div>
+      <div>วันที่</div>
+      <div></div>
+    </div>
+    <div class="loading-row" id="letterLoadingRow">กำลังโหลดข้อมูล…</div>
+  </div>
+  </div>
+</div>
+
+<!-- Add form modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>เพิ่มสัญญาใหม่</h2>
+      <button id="closeModal" aria-label="ปิด">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="contractForm">
+        <div class="field-grid">
+          <div class="field full">
+            <label for="f_jobname">ชื่องาน</label>
+            <input type="text" id="f_jobname" required placeholder="เช่น ขยายเขตระบบจำหน่ายและไฟสาธารณะ บ้านสบสุก">
+          </div>
+          <div class="field">
+            <label for="f_no">เลขที่สัญญา (Contract No)</label>
+            <input type="text" id="f_no" required placeholder="เช่น 194/2568">
+          </div>
+          <div class="field">
+            <label for="f_wbs">WBS</label>
+            <input type="text" id="f_wbs" placeholder="เช่น C-68-A-CHHCS.0032">
+          </div>
+          <div class="field full">
+            <label for="f_parties">คู่สัญญา (Contract Parties)</label>
+            <input type="text" id="f_parties" required placeholder="ชื่อหน่วยงาน / คู่สัญญา">
+          </div>
+          <div class="field">
+            <label for="f_value">มูลค่า (บาท)</label>
+            <input type="number" id="f_value" step="0.01" min="0" placeholder="0.00">
+          </div>
+          <div class="field">
+            <label for="f_status">สถานะ</label>
+            <select id="f_status">
+              <option>รอดำเนินการ</option>
+              <option>อยู่ระหว่างดำเนินงาน</option>
+              <option>ส่งมอบงานแล้ว</option>
+              <option>เบิกจ่ายแล้ว</option>
+              <option>ยกเลิกสัญญา</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f_start">วันที่เริ่มสัญญา</label>
+            <input type="date" id="f_start" required>
+          </div>
+          <div class="field">
+            <label for="f_end">วันที่สิ้นสุดสัญญา</label>
+            <input type="date" id="f_end" required>
+          </div>
+          <div class="field full">
+            <label for="f_file">หมายเหตุเอกสาร / ชื่อไฟล์ (ถ้าไม่ได้แนบไฟล์จริง)</label>
+            <input type="text" id="f_file" placeholder="เช่น สัญญางานโรงพยาบาลวังเหนือ.pdf">
+          </div>
+          <div class="field full">
+            <label for="f_upload">แนบไฟล์สัญญา (PDF หรือ JPG)</label>
+            <input type="file" id="f_upload" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg">
+            <div class="field-note" id="uploadNote">รองรับเฉพาะ .pdf และ .jpg ขนาดไม่เกิน 15MB — ใช้ได้เฉพาะตอนเชื่อมต่อโหมดทีม (Google Sheets) เท่านั้น</div>
+            <div id="uploadExisting" style="display:none; margin-top:8px; font-size:13px;"></div>
+          </div>
+        </div>
+        <div class="hint">ระบบจะคำนวณ "จำนวนวันที่เหลือ" และสถานะเตือน (แดง/เหลือง/เขียว) ให้อัตโนมัติจากวันที่สิ้นสุดสัญญา</div>
+        <div class="modal-foot" style="padding:18px 0 0;">
+          <button class="btn ghost" id="cancelBtn" type="button">ยกเลิก</button>
+          <button class="btn" id="saveBtn" type="submit">บันทึกสัญญา</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add letter modal -->
+<div class="overlay" id="letterOverlay">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-head">
+      <h2>สร้างหนังสือแจ้งกรรมสิทธิ์และส่งมอบทรัพย์สิน</h2>
+      <button id="closeLetterModal" aria-label="ปิด">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="letterForm">
+        <div class="field-grid">
+          <div class="field">
+            <label for="l_no">เลขที่หนังสือ</label>
+            <input type="text" id="l_no" required placeholder="เช่น ที่ มท 5306.4/กฟส.จนม.">
+          </div>
+          <div class="field">
+            <label for="l_date">วันที่ออกหนังสือ</label>
+            <input type="date" id="l_date" required>
+          </div>
+          <div class="field full">
+            <label for="l_subject">เรื่อง</label>
+            <input type="text" id="l_subject" value="แจ้งกรรมสิทธิ์และส่งมอบทรัพย์สิน">
+          </div>
+          <div class="field full">
+            <label for="l_recipient">เรียน (ผู้รับหนังสือ)</label>
+            <input type="text" id="l_recipient" required placeholder="เช่น นายกองค์การบริหารส่วนตำบลแม่สุก">
+          </div>
+          <div class="field">
+            <label for="l_refno">อ้างถึงหนังสือเลขที่ (ถ้ามี)</label>
+            <input type="text" id="l_refno" placeholder="เช่น ลป.๗๙๐๒/๒๕๖๙">
+          </div>
+          <div class="field">
+            <label for="l_refdate">ลงวันที่ (หนังสืออ้างถึง)</label>
+            <input type="date" id="l_refdate">
+          </div>
+          <div class="field full">
+            <label for="l_location">สถานที่ก่อสร้าง / ส่งมอบ</label>
+            <input type="text" id="l_location" required placeholder="เช่น บ้านสบสุก ม.9 ต.แม่สุก อ.แจ้ห่ม จ.ลำปาง">
+          </div>
+          <div class="field full">
+            <label for="l_equipment">รายละเอียดทรัพย์สิน / อุปกรณ์ที่ส่งมอบ</label>
+            <textarea id="l_equipment" placeholder="เช่น สายอลูมิเนียมหุ้มฉนวน 25 ตร.มม. ระยะทางประมาณ 2,810 เมตร และดวงโคมขนาด 250 วัตต์ จำนวน 10 ชุด"></textarea>
+          </div>
+          <div class="field">
+            <label for="l_effective">มีผล/ส่งมอบตั้งแต่วันที่</label>
+            <input type="date" id="l_effective" required>
+          </div>
+        </div>
+        <div class="hint">เนื้อหาจดหมายจะถูกร่างให้อัตโนมัติจากข้อมูลด้านบน และแก้ไขคำได้อีกครั้งในหน้าตัวอย่างก่อนพิมพ์</div>
+        <div class="field-note">หน่วยงานผู้ออกหนังสือ, ที่อยู่, แผนก/เบอร์โทร, ชื่อและตำแหน่งผู้ลงนาม จะใช้ข้อความเดิมทุกฉบับโดยอัตโนมัติ ไม่ต้องกรอกซ้ำ</div>
+        <div class="field-note">หมายเหตุ: หัวกระดาษที่พิมพ์จะเว้นตำแหน่งตราหน่วยงานไว้เป็นเส้นประ เนื่องจากไม่สามารถใส่โลโก้จริงของหน่วยงานให้ได้ — แนะนำให้พิมพ์ลงกระดาษหัวจดหมายที่มีตราอยู่แล้ว</div>
+        <div class="modal-foot" style="padding:18px 0 0;">
+          <button class="btn ghost" id="cancelLetterBtn" type="button">ยกเลิก</button>
+          <button class="btn" id="saveLetterBtn" type="submit">บันทึกหนังสือ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="drawer-overlay" id="drawerOverlay">
+  <div class="drawer" id="drawer"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Formal print sheet, populated on demand -->
+<div class="print-sheet" id="printSheet"></div>
+
+<script>
+(function(){
+  const registryEl = document.getElementById('registry');
+  const loadingRow = document.getElementById('loadingRow');
+  const countN = document.getElementById('countN');
+  const overlay = document.getElementById('overlay');
+  const drawerOverlay = document.getElementById('drawerOverlay');
+  const drawer = document.getElementById('drawer');
+  const toastEl = document.getElementById('toast');
+  const searchInput = document.getElementById('searchInput');
+
+  const letterRegistryEl = document.getElementById('letterRegistry');
+  const letterLoadingRow = document.getElementById('letterLoadingRow');
+  const letterOverlay = document.getElementById('letterOverlay');
+  const letterSearchInput = document.getElementById('letterSearchInput');
+
+  let letters = []; // {id, no, date, subject, recipient, refno, refdate, location, equipment, effective, branch, branchaddr, dept, signername, signerpos}
+
+  const SHEETS_URL_KEY = 'settings:sheetsWebAppUrl';
+  let sheetsUrl = null; // เมื่อมีค่านี้ = โหมดทีม อ่าน/เขียนผ่าน Google Sheets แทน store ในเครื่อง
+
+  async function postToSheets(body){
+    const res = await fetch(sheetsUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // เลี่ยง CORS preflight ที่ Apps Script ไม่รองรับ
+      body: JSON.stringify(body)
+    });
+    return await res.json();
+  }
+
+  const ALLOWED_UPLOAD_TYPES = ['application/pdf', 'image/jpeg'];
+  const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15MB
+
+  function readFileAsBase64(file){
+    return new Promise((resolve, reject)=>{
+      const reader = new FileReader();
+      reader.onload = ()=> resolve(reader.result.split(',')[1]); // ตัด "data:...;base64," ออก เหลือแต่ตัว base64
+      reader.onerror = ()=> reject(new Error('อ่านไฟล์ไม่สำเร็จ'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadContractFile(file){
+    if(!ALLOWED_UPLOAD_TYPES.includes(file.type)){
+      throw new Error('รองรับเฉพาะไฟล์ .pdf และ .jpg เท่านั้น');
+    }
+    if(file.size > MAX_UPLOAD_BYTES){
+      throw new Error('ไฟล์ใหญ่เกิน 15MB');
+    }
+    const base64 = await readFileAsBase64(file);
+    const res = await postToSheets({ action:'uploadFile', filename: file.name, mimeType: file.type, base64 });
+    if(!res || res.status !== 'ok') throw new Error(res && res.message ? res.message : 'อัปโหลดไฟล์ไม่สำเร็จ');
+    return { url: res.url, name: file.name };
+  }
+
+  async function fetchAllFromSheets(){
+    const res = await fetch(sheetsUrl);
+    const data = await res.json();
+    if(data.status !== 'ok') throw new Error(data.message || 'โหลดข้อมูลไม่สำเร็จ');
+    contracts = (data.contracts||[]).map(c=>({
+      id: c.id, jobname: c.jobname, no: c.no, wbs: c.wbs, parties: c.parties, value: c.value,
+      status: c.status, start: c.start, end: c.end, file: c.file, fileUrl: c.fileUrl || ''
+    }));
+    letters = (data.letters||[]).map(l=>({
+      id: l.id, contractId: l.contractId || null, no: l.no, date: l.date, subject: l.subject,
+      recipient: l.recipient, refno: l.refno, refdate: l.refdate, location: l.location,
+      equipment: l.equipment, effective: l.effective
+    }));
+    contracts.sort((a,b)=> (a.end||'').localeCompare(b.end||''));
+    letters.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  }
+
+  function showSheetsModeBanner(){
+    if(document.getElementById('fallbackBanner')) return; // ไม่ซ้อนกับ banner โหมดอื่น
+    const banner = document.createElement('div');
+    banner.id = 'fallbackBanner';
+    banner.style.cssText = 'background:var(--green-soft);color:var(--green);border:1px solid var(--green);border-radius:2px;padding:10px 14px;font-size:13px;margin-bottom:16px;';
+    banner.textContent = 'โหมดทีม: ข้อมูลนี้เชื่อมกับ Google Sheets ส่วนกลาง ทุกคนที่เชื่อมด้วย URL เดียวกันจะเห็นและแก้ไขข้อมูลชุดเดียวกัน';
+    document.querySelector('.toolbar').insertAdjacentElement('afterend', banner);
+  }
+
+  let contracts = []; // {id, no, wbs, parties, value, status, start, end, file}
+
+  // ---------- Storage wrapper: uses persistent window.storage when available,
+  // falls back to an in-memory store (session-only) if it isn't. ----------
+  // In-memory store used only as a last-resort fallback (e.g. localStorage blocked by browser privacy mode)
+  const memoryStore = {};
+  let usingMemoryFallback = false;   // true = data will NOT survive a refresh
+  let usingLocalStorageFallback = false; // true = data persists in this browser only
+
+  function lsAvailable(){
+    try{
+      const t = '__probe__';
+      localStorage.setItem(t, '1');
+      localStorage.removeItem(t);
+      return true;
+    }catch(e){ return false; }
+  }
+  const hasLocalStorage = lsAvailable();
+
+  const LS_PREFIX = 'registry_app::';
+
+  const store = {
+    async get(key, shared){
+      if(window.storage){ return await window.storage.get(key, shared); }
+      if(hasLocalStorage){
+        usingLocalStorageFallback = true;
+        const raw = localStorage.getItem(LS_PREFIX+key);
+        if(raw !== null) return {key, value: raw, shared: !!shared};
+        throw new Error('key not found');
+      }
+      usingMemoryFallback = true;
+      if(Object.prototype.hasOwnProperty.call(memoryStore, key)) return {key, value: memoryStore[key], shared: !!shared};
+      throw new Error('key not found');
+    },
+    async set(key, value, shared){
+      if(window.storage){ return await window.storage.set(key, value, shared); }
+      if(hasLocalStorage){
+        usingLocalStorageFallback = true;
+        localStorage.setItem(LS_PREFIX+key, value);
+        return {key, value, shared: !!shared};
+      }
+      usingMemoryFallback = true;
+      memoryStore[key] = value;
+      return {key, value, shared: !!shared};
+    },
+    async delete(key, shared){
+      if(window.storage){ return await window.storage.delete(key, shared); }
+      if(hasLocalStorage){
+        usingLocalStorageFallback = true;
+        localStorage.removeItem(LS_PREFIX+key);
+        return {key, deleted:true, shared: !!shared};
+      }
+      usingMemoryFallback = true;
+      delete memoryStore[key];
+      return {key, deleted:true, shared: !!shared};
+    },
+    async list(prefix, shared){
+      if(window.storage){ return await window.storage.list(prefix, shared); }
+      if(hasLocalStorage){
+        usingLocalStorageFallback = true;
+        const keys = [];
+        for(let i=0;i<localStorage.length;i++){
+          const k = localStorage.key(i);
+          if(k && k.startsWith(LS_PREFIX)){
+            const bare = k.slice(LS_PREFIX.length);
+            if(!prefix || bare.startsWith(prefix)) keys.push(bare);
+          }
+        }
+        return {keys, prefix, shared: !!shared};
+      }
+      usingMemoryFallback = true;
+      const keys = Object.keys(memoryStore).filter(k => !prefix || k.startsWith(prefix));
+      return {keys, prefix, shared: !!shared};
+    }
+  };
+
+  function maybeShowFallbackBanner(){
+    if(usingLocalStorageFallback){
+      if(document.getElementById('fallbackBanner')) return;
+      const banner = document.createElement('div');
+      banner.id = 'fallbackBanner';
+      banner.style.cssText = 'background:var(--green-soft);color:var(--green);border:1px solid var(--green);border-radius:2px;padding:10px 14px;font-size:13px;margin-bottom:16px;';
+      banner.textContent = 'หมายเหตุ: เปิดไฟล์นี้นอกหน้าต่าง Claude ข้อมูลจะถูกบันทึกไว้ในเบราว์เซอร์เครื่องนี้ (localStorage) ยังคงอยู่แม้ปิดหรือรีเฟรชหน้า แต่จะใช้ได้เฉพาะเบราว์เซอร์/เครื่องนี้เท่านั้น และจะหายไปถ้าล้างข้อมูลเบราว์เซอร์';
+      document.querySelector('.toolbar').insertAdjacentElement('afterend', banner);
+      return;
+    }
+    if(!usingMemoryFallback) return;
+    if(document.getElementById('fallbackBanner')) return;
+    const banner = document.createElement('div');
+    banner.id = 'fallbackBanner';
+    banner.style.cssText = 'background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);border-radius:2px;padding:10px 14px;font-size:13px;margin-bottom:16px;';
+    banner.textContent = 'หมายเหตุ: ไม่พบระบบบันทึกถาวรในหน้าต่างนี้ ข้อมูลที่กรอกจะถูกเก็บไว้ชั่วคราวในเซสชันนี้เท่านั้น (จะหายเมื่อปิดหรือรีเฟรชหน้า) — เพื่อให้บันทึกถาวรได้ ให้เปิดไฟล์นี้ผ่านหน้าต่าง Artifact ของ Claude';
+    document.querySelector('.toolbar').insertAdjacentElement('afterend', banner);
+  }
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(()=>toastEl.classList.remove('show'), 2400);
+  }
+
+  function fmtDateDisplay(iso){
+    if(!iso) return '—';
+    const d = new Date(iso+'T00:00:00');
+    const dd = String(d.getDate()).padStart(2,'0');
+    const mm = String(d.getMonth()+1).padStart(2,'0');
+    const yyyy = d.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  function fmtBaht(n){
+    if(n === '' || n === null || n === undefined || isNaN(n)) return '—';
+    return '฿' + Number(n).toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+
+  const thaiMonths = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  function fmtThaiDate(iso){
+    if(!iso) return '—';
+    const d = new Date(iso+'T00:00:00');
+    return `${d.getDate()} ${thaiMonths[d.getMonth()]} ${d.getFullYear()+543}`;
+  }
+  // day/month/year, Buddhist era — used for the "มีผล/ส่งมอบตั้งแต่" field
+  function fmtDateNumericBE(iso){
+    if(!iso) return '—';
+    const d = new Date(iso+'T00:00:00');
+    const dd = String(d.getDate()).padStart(2,'0');
+    const mm = String(d.getMonth()+1).padStart(2,'0');
+    const yyyy = d.getFullYear()+543;
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  // Fixed letterhead info — reused on every letter instead of re-entering each time.
+  const LETTERHEAD = {
+    branch: 'การไฟฟ้าส่วนภูมิภาคสาขาแจ้ห่ม',
+    branchaddr: '207 หมู่ 2 ตำบลเขตแดน อำเภอแจ้ห่ม จังหวัดลำปาง 52120',
+    dept: 'แผนกปฏิบัติการระบบไฟฟ้า โทร. 054-271161',
+    signername: 'นายทวีวัฒน์ ผลเจริญ',
+    signerpos: 'ผู้จัดการ การไฟฟ้าส่วนภูมิภาคสาขาแจ้ห่ม'
+  };
+
+  function daysLeft(endIso){
+    if(!endIso) return null;
+    const today = new Date(); today.setHours(0,0,0,0);
+    const end = new Date(endIso+'T00:00:00');
+    return Math.round((end - today) / 86400000);
+  }
+
+  // Warning thresholds: assumption — overdue or within 30 days = red, within 90 days = amber, otherwise green.
+  function warningLevel(dLeft){
+    if(dLeft === null) return 'green';
+    if(dLeft < 30) return 'red';
+    if(dLeft < 90) return 'amber';
+    return 'green';
+  }
+  const warningLabel = {red:'ด่วน', amber:'ใกล้ครบ', green:'ปกติ'};
+
+  async function loadContracts(){
+    try{
+      const list = await store.list('contract:', false);
+      const keys = (list && list.keys) ? list.keys : [];
+      const items = [];
+      for(const k of keys){
+        try{
+          const res = await store.get(k, false);
+          if(res && res.value) items.push(JSON.parse(res.value));
+        }catch(e){ /* skip unreadable key */ }
+      }
+      items.sort((a,b)=> (a.end||'').localeCompare(b.end||''));
+      contracts = items;
+    }catch(e){
+      toast('โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชอีกครั้ง');
+      contracts = [];
+    }
+    render();
+    maybeShowFallbackBanner();
+  }
+
+  function render(filterText){
+    const q = (filterText||'').trim().toLowerCase();
+    const rows = contracts.filter(c=>{
+      if(!q) return true;
+      return [c.no,c.parties,c.wbs,c.jobname].join(' ').toLowerCase().includes(q);
+    });
+
+    countN.textContent = contracts.length;
+
+    // remove existing rows (keep header)
+    registryEl.querySelectorAll('.r-row:not(.head)').forEach(el=>el.remove());
+    if(loadingRow) loadingRow.remove();
+
+    if(rows.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.innerHTML = contracts.length === 0
+        ? '<h3>ยังไม่มีสัญญาในทะเบียน</h3><div>กด “เพิ่มสัญญาใหม่” เพื่อเริ่มบันทึกรายการแรก</div>'
+        : '<h3>ไม่พบรายการที่ค้นหา</h3><div>ลองคำค้นหาอื่น</div>';
+      registryEl.appendChild(empty);
+      return;
+    }
+
+    rows.forEach(c=>{
+      const dLeft = daysLeft(c.end);
+      const level = warningLevel(dLeft);
+      const row = document.createElement('div');
+      row.className = 'r-row';
+      row.innerHTML = `
+        <div class="seal-dot ${level}">${level==='red'?'!':level==='amber'?'~':'✓'}</div>
+        <div>
+          <div style="font-weight:600; font-size:13.5px;">${escapeHtml(c.jobname||'—')}</div>
+          <div class="r-no" style="margin-top:2px;">${escapeHtml(c.no||'—')}</div>
+          <div class="r-parties" style="font-size:11px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;">${escapeHtml(c.wbs||'')}</div>
+        </div>
+        <div class="r-parties">${escapeHtml(c.parties||'—')}</div>
+        <div class="r-date">${fmtDateDisplay(c.start)}<br>${fmtDateDisplay(c.end)}</div>
+        <div class="r-value">${fmtBaht(c.value)}</div>
+        <div class="r-days ${dLeft!==null && dLeft<0 ? 'neg':''}">${dLeft===null?'—':dLeft}</div>
+        <div><span class="status-pill">${escapeHtml(c.status||'—')}</span></div>
+        <button class="r-del" title="ลบรายการ" data-id="${c.id}">✕</button>
+      `;
+      row.addEventListener('click', (e)=>{
+        if(e.target.classList.contains('r-del')) return;
+        openDrawer(c);
+      });
+      row.querySelector('.r-del').addEventListener('click', (e)=>{
+        e.stopPropagation();
+        deleteContract(c.id);
+      });
+      registryEl.appendChild(row);
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  async function deleteContract(id){
+    if(!confirm('ต้องการลบสัญญานี้ออกจากทะเบียนหรือไม่?')) return;
+    try{
+      if(sheetsUrl){
+        const res = await postToSheets({action:'deleteContract', id});
+        if(!res || res.status!=='ok') throw new Error(res && res.message ? res.message : 'ลบไม่สำเร็จ');
+        await fetchAllFromSheets();
+        render(searchInput.value);
+        showSheetsModeBanner();
+      } else {
+        await store.delete('contract:'+id, false);
+        contracts = contracts.filter(c=>c.id!==id);
+        render(searchInput.value);
+        maybeShowFallbackBanner();
+      }
+      toast('ลบรายการแล้ว');
+      closeDrawer();
+    }catch(e){
+      toast('ลบไม่สำเร็จ: ' + (e && e.message ? e.message : 'ไม่ทราบสาเหตุ'));
+    }
+  }
+
+  // ---------- Modal (add form) ----------
+  const addBtn = document.getElementById('addBtn');
+  const closeModal = document.getElementById('closeModal');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const form = document.getElementById('contractForm');
+
+  addBtn.addEventListener('click', ()=>{
+    form.reset();
+    const note = document.getElementById('uploadNote');
+    note.textContent = sheetsUrl
+      ? 'รองรับเฉพาะ .pdf และ .jpg ขนาดไม่เกิน 15MB'
+      : 'ต้องเชื่อมต่อโหมดทีม (Google Sheets) ก่อน จึงจะแนบไฟล์จริงได้ — ตอนนี้กรอกได้แค่ชื่อไฟล์เป็นข้อความ';
+    document.getElementById('f_upload').disabled = !sheetsUrl;
+    overlay.classList.add('open');
+    document.getElementById('f_no').focus();
+  });
+  function hideModal(){ overlay.classList.remove('open'); }
+  closeModal.addEventListener('click', hideModal);
+  cancelBtn.addEventListener('click', hideModal);
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) hideModal(); });
+
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const id = 'c' + Date.now() + Math.random().toString(36).slice(2,7);
+    const record = {
+      id,
+      jobname: document.getElementById('f_jobname').value.trim(),
+      no: document.getElementById('f_no').value.trim(),
+      wbs: document.getElementById('f_wbs').value.trim(),
+      parties: document.getElementById('f_parties').value.trim(),
+      value: document.getElementById('f_value').value,
+      status: document.getElementById('f_status').value,
+      start: document.getElementById('f_start').value,
+      end: document.getElementById('f_end').value,
+      file: document.getElementById('f_file').value.trim()
+    };
+    const saveBtn = document.getElementById('saveBtn');
+    saveBtn.disabled = true; saveBtn.textContent = 'กำลังบันทึก…';
+    try{
+      const uploadInput = document.getElementById('f_upload');
+      const selectedFile = uploadInput.files && uploadInput.files[0];
+      if(selectedFile){
+        if(!sheetsUrl){
+          toast('แนบไฟล์จริงได้เฉพาะโหมดทีม (Google Sheets) — บันทึกแค่ชื่อไฟล์ที่กรอกไว้แทน');
+        } else {
+          saveBtn.textContent = 'กำลังอัปโหลดไฟล์…';
+          const uploaded = await uploadContractFile(selectedFile);
+          record.fileUrl = uploaded.url;
+          if(!record.file) record.file = uploaded.name;
+          saveBtn.textContent = 'กำลังบันทึก…';
+        }
+      }
+      if(sheetsUrl){
+        const res = await postToSheets({action:'addContract', record});
+        if(!res || res.status!=='ok') throw new Error(res && res.message ? res.message : 'บันทึกไม่สำเร็จ');
+        await fetchAllFromSheets();
+        render(searchInput.value);
+        showSheetsModeBanner();
+      } else {
+        const res = await store.set('contract:'+id, JSON.stringify(record), false);
+        if(!res) throw new Error('ไม่ได้รับการตอบกลับจากระบบจัดเก็บ');
+        contracts.push(record);
+        render(searchInput.value);
+        maybeShowFallbackBanner();
+      }
+      hideModal();
+      toast('บันทึกสัญญาแล้ว');
+    }catch(err){
+      toast('บันทึกไม่สำเร็จ: ' + (err && err.message ? err.message : 'ไม่ทราบสาเหตุ'));
+    }finally{
+      saveBtn.disabled = false; saveBtn.textContent = 'บันทึกสัญญา';
+    }
+  });
+
+  // ---------- Drawer ----------
+  function openDrawer(c){
+    const dLeft = daysLeft(c.end);
+    const level = warningLevel(dLeft);
+    const linkedLetter = letters.find(l => l.contractId === c.id);
+    drawer.innerHTML = `
+      <button class="drawer-close" id="drawerClose" aria-label="ปิด">&times;</button>
+      <h2>${escapeHtml(c.jobname || c.no || '—')}</h2>
+      <div class="sub">${escapeHtml(c.no||'—')}${c.wbs ? ' · '+escapeHtml(c.wbs) : ''}</div>
+      <dl>
+        <dt>คู่สัญญา</dt><dd>${escapeHtml(c.parties||'—')}</dd>
+        <dt>มูลค่าสัญญา</dt><dd>${fmtBaht(c.value)}</dd>
+        <dt>ระยะเวลาสัญญา</dt><dd>${fmtDateDisplay(c.start)} — ${fmtDateDisplay(c.end)}</dd>
+        <dt>จำนวนวันที่เหลือ</dt><dd>${dLeft===null?'—':dLeft} วัน (${warningLabel[level]})</dd>
+        <dt>สถานะ</dt><dd>${escapeHtml(c.status||'—')}</dd>
+        <dt>เอกสารแนบ</dt><dd>${c.fileUrl ? `<a href="${escapeHtml(c.fileUrl)}" target="_blank" rel="noopener" style="color:var(--seal);">📎 ${escapeHtml(c.file||'เปิดไฟล์')}</a>` : escapeHtml(c.file||'—')}</dd>
+        <dt>หนังสือแจ้งกรรมสิทธิ์ฯ</dt><dd>${linkedLetter ? 'มีแล้ว — เลขที่ '+escapeHtml(linkedLetter.no||'—') : 'ยังไม่มี'}</dd>
+      </dl>
+      <div class="actions">
+        <button class="btn" id="printBtn">พิมพ์เป็น PDF</button>
+        <button class="btn danger" id="deleteBtn">ลบ</button>
+      </div>
+      <div class="actions">
+        ${linkedLetter
+          ? `<button class="btn ghost" id="viewLetterBtn" style="width:100%;">ดูหนังสือแจ้งกรรมสิทธิ์ฯ ของสัญญานี้</button>`
+          : `<button class="btn ghost" id="createLetterBtn" style="width:100%;">+ สร้างหนังสือแจ้งกรรมสิทธิ์ฯ จากสัญญานี้</button>`
+        }
+      </div>
+    `;
+    drawer.querySelector('#drawerClose').addEventListener('click', closeDrawer);
+    drawer.querySelector('#printBtn').addEventListener('click', ()=>printContract(c));
+    drawer.querySelector('#deleteBtn').addEventListener('click', ()=>deleteContract(c.id));
+    if(linkedLetter){
+      drawer.querySelector('#viewLetterBtn').addEventListener('click', ()=>{
+        closeDrawer();
+        switchToTab('letters');
+        openLetterDrawer(linkedLetter);
+      });
+    } else {
+      drawer.querySelector('#createLetterBtn').addEventListener('click', ()=>{
+        closeDrawer();
+        openLetterFormFromContract(c);
+      });
+    }
+    drawerOverlay.classList.add('open');
+  }
+  function closeDrawer(){ drawerOverlay.classList.remove('open'); }
+  drawerOverlay.addEventListener('click', (e)=>{ if(e.target===drawerOverlay) closeDrawer(); });
+
+  // ---------- Print (formal 1-page document) ----------
+  const printSheet = document.getElementById('printSheet');
+
+  function printContract(c){
+    const dLeft = daysLeft(c.end);
+    const level = warningLevel(dLeft);
+    const today = fmtDateDisplay(new Date().toISOString().slice(0,10));
+    printSheet.innerHTML = `
+      <div style="font-family:'Noto Sans Thai',sans-serif; color:#1E2A38; max-width:720px; margin:0 auto; padding:48px 12px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #1E2A38; padding-bottom:14px; margin-bottom:26px;">
+          <div>
+            <div style="font-family:'Noto Serif Thai',serif; font-weight:700; font-size:22px;">เอกสารสรุปสัญญา</div>
+            <div style="font-size:12px; color:#5C6B7A;">ออกเอกสาร ณ วันที่ ${today}</div>
+          </div>
+          <div style="font-family:'IBM Plex Mono',monospace; text-align:right;">
+            <div style="font-size:11px; color:#5C6B7A;">เลขที่สัญญา</div>
+            <div style="font-size:18px; font-weight:600;">${escapeHtml(c.no||'—')}</div>
+          </div>
+        </div>
+
+        <table style="width:100%; border-collapse:collapse; font-size:14px;">
+          ${printRow('ชื่องาน', c.jobname)}
+          ${printRow('คู่สัญญา (Contract Parties)', c.parties)}
+          ${printRow('รหัสงบประมาณ (WBS)', c.wbs)}
+          ${printRow('มูลค่าสัญญา', fmtBaht(c.value))}
+          ${printRow('วันที่เริ่มสัญญา', fmtDateDisplay(c.start))}
+          ${printRow('วันที่สิ้นสุดสัญญา', fmtDateDisplay(c.end))}
+          ${printRow('จำนวนวันที่เหลือ', (dLeft===null?'—':dLeft+' วัน') + '  (' + warningLabel[level] + ')')}
+          ${printRow('สถานะปัจจุบัน', c.status)}
+          ${printRow('เอกสารแนบ', c.fileUrl ? `${c.file || 'ไฟล์แนบ'} — ${c.fileUrl}` : (c.file || '—'))}
+        </table>
+
+        <div style="margin-top:70px; display:flex; justify-content:space-between; font-size:13px;">
+          <div style="width:45%;">
+            <div style="border-top:1px solid #1E2A38; padding-top:8px;">ผู้จัดทำเอกสาร</div>
+            <div style="color:#5C6B7A; margin-top:4px;">วันที่ ____________________</div>
+          </div>
+          <div style="width:45%;">
+            <div style="border-top:1px solid #1E2A38; padding-top:8px;">ผู้ตรวจสอบ / อนุมัติ</div>
+            <div style="color:#5C6B7A; margin-top:4px;">วันที่ ____________________</div>
+          </div>
+        </div>
+      </div>
+    `;
+    // give the browser a tick to render before invoking print
+    setTimeout(()=>window.print(), 50);
+  }
+
+  function printRow(label, value){
+    return `
+      <tr>
+        <td style="padding:11px 8px; border-bottom:1px solid #D8D3C8; width:38%; color:#5C6B7A; font-size:12.5px; vertical-align:top;">${escapeHtml(label)}</td>
+        <td style="padding:11px 8px; border-bottom:1px solid #D8D3C8;">${escapeHtml(value || '—')}</td>
+      </tr>
+    `;
+  }
+
+  // ---------- Search ----------
+  searchInput.addEventListener('input', ()=> render(searchInput.value));
+
+  // ================= Tabs =================
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = { contracts: document.getElementById('panel-contracts'), letters: document.getElementById('panel-letters') };
+  const mastheadTitle = document.getElementById('mastheadTitle');
+  const mastheadSub = document.getElementById('mastheadSub');
+  const countLabel = document.getElementById('countLabel');
+  let activeTab = 'contracts';
+
+  function switchToTab(tabName){
+    activeTab = tabName;
+    tabBtns.forEach(b=>b.classList.toggle('active', b.dataset.tab===tabName));
+    Object.entries(panels).forEach(([k,el])=> el.classList.toggle('active', k===activeTab));
+    if(activeTab === 'contracts'){
+      mastheadTitle.textContent = 'ทะเบียนสัญญา';
+      mastheadSub.textContent = 'บันทึกและติดตามสถานะสัญญา — ออกเอกสารสรุปสัญญาเป็น PDF รายฉบับ';
+      countLabel.textContent = 'สัญญาทั้งหมด';
+      countN.textContent = contracts.length;
+    } else {
+      mastheadTitle.textContent = 'หนังสือแจ้งกรรมสิทธิ์และส่งมอบทรัพย์สิน';
+      mastheadSub.textContent = 'กรอกข้อมูล บันทึกเป็นรายการ และพิมพ์หนังสือราชการเป็น PDF รายฉบับ';
+      countLabel.textContent = 'หนังสือทั้งหมด';
+      countN.textContent = letters.length;
+    }
+  }
+
+  tabBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=> switchToTab(btn.dataset.tab));
+  });
+
+  // ================= Letters: load / render =================
+  async function loadLetters(){
+    try{
+      const list = await store.list('letter:', false);
+      const keys = (list && list.keys) ? list.keys : [];
+      const items = [];
+      for(const k of keys){
+        try{
+          const res = await store.get(k, false);
+          if(res && res.value) items.push(JSON.parse(res.value));
+        }catch(e){ /* skip unreadable key */ }
+      }
+      items.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+      letters = items;
+    }catch(e){
+      toast('โหลดข้อมูลหนังสือไม่สำเร็จ ลองรีเฟรชอีกครั้ง');
+      letters = [];
+    }
+    renderLetters();
+    maybeShowFallbackBanner();
+  }
+
+  function renderLetters(filterText){
+    const q = (filterText||'').trim().toLowerCase();
+    const rows = letters.filter(l=>{
+      if(!q) return true;
+      return [l.no,l.recipient,l.location,l.subject].join(' ').toLowerCase().includes(q);
+    });
+
+    if(activeTab === 'letters') countN.textContent = letters.length;
+
+    letterRegistryEl.querySelectorAll('.letter-row:not(.head)').forEach(el=>el.remove());
+    if(letterLoadingRow) letterLoadingRow.remove();
+
+    if(rows.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.innerHTML = letters.length === 0
+        ? '<h3>ยังไม่มีหนังสือในระบบ</h3><div>กด “สร้างหนังสือใหม่” เพื่อเริ่มบันทึกฉบับแรก</div>'
+        : '<h3>ไม่พบรายการที่ค้นหา</h3><div>ลองคำค้นหาอื่น</div>';
+      letterRegistryEl.appendChild(empty);
+      return;
+    }
+
+    rows.forEach(l=>{
+      const row = document.createElement('div');
+      row.className = 'letter-row';
+      row.innerHTML = `
+        <div class="letter-icon">✉</div>
+        <div>
+          <div class="letter-no">${escapeHtml(l.no||'—')}</div>
+          <div class="letter-recipient">${escapeHtml(l.recipient||'')}</div>
+        </div>
+        <div>
+          <div class="letter-subject">${escapeHtml(l.subject||'—')}${l.contractId ? ' <span style="font-size:11px;color:var(--ink-soft);">— เชื่อมโยงสัญญา</span>' : ''}</div>
+          <div class="letter-location">${escapeHtml(l.location||'')}</div>
+        </div>
+        <div class="letter-date">${fmtDateDisplay(l.date)}</div>
+        <button class="r-del" title="ลบรายการ" data-id="${l.id}">✕</button>
+      `;
+      row.addEventListener('click', (e)=>{
+        if(e.target.classList.contains('r-del')) return;
+        openLetterDrawer(l);
+      });
+      row.querySelector('.r-del').addEventListener('click', (e)=>{
+        e.stopPropagation();
+        deleteLetter(l.id);
+      });
+      letterRegistryEl.appendChild(row);
+    });
+  }
+
+  async function deleteLetter(id){
+    if(!confirm('ต้องการลบหนังสือฉบับนี้หรือไม่?')) return;
+    try{
+      if(sheetsUrl){
+        const res = await postToSheets({action:'deleteLetter', id});
+        if(!res || res.status!=='ok') throw new Error(res && res.message ? res.message : 'ลบไม่สำเร็จ');
+        await fetchAllFromSheets();
+        renderLetters(letterSearchInput.value);
+        showSheetsModeBanner();
+      } else {
+        await store.delete('letter:'+id, false);
+        letters = letters.filter(l=>l.id!==id);
+        renderLetters(letterSearchInput.value);
+        maybeShowFallbackBanner();
+      }
+      toast('ลบรายการแล้ว');
+      closeDrawer();
+    }catch(e){
+      toast('ลบไม่สำเร็จ: ' + (e && e.message ? e.message : 'ไม่ทราบสาเหตุ'));
+    }
+  }
+
+  letterSearchInput.addEventListener('input', ()=> renderLetters(letterSearchInput.value));
+
+  // ================= Letters: add form =================
+  const addLetterBtn = document.getElementById('addLetterBtn');
+  const closeLetterModal = document.getElementById('closeLetterModal');
+  const cancelLetterBtn = document.getElementById('cancelLetterBtn');
+  const letterForm = document.getElementById('letterForm');
+  let pendingLetterContractId = null;
+
+  addLetterBtn.addEventListener('click', ()=>{
+    letterForm.reset();
+    pendingLetterContractId = null;
+    document.getElementById('l_subject').value = 'แจ้งกรรมสิทธิ์และส่งมอบทรัพย์สิน';
+    hideLetterModalContext();
+    letterOverlay.classList.add('open');
+    document.getElementById('l_no').focus();
+  });
+
+  function hideLetterModalContext(){
+    const el = document.getElementById('letterModalContext');
+    if(el) el.remove();
+  }
+  function showLetterModalContext(c){
+    hideLetterModalContext();
+    const head = document.querySelector('#letterOverlay .modal-head');
+    const el = document.createElement('div');
+    el.id = 'letterModalContext';
+    el.style.cssText = 'font-size:12.5px; color:var(--ink-soft); padding:0 26px 14px; margin-top:-8px;';
+    el.textContent = `กำลังสร้างจากสัญญาเลขที่ ${c.no||'—'} — ${c.parties||''}`;
+    head.insertAdjacentElement('afterend', el);
+  }
+
+  function openLetterFormFromContract(c){
+    letterForm.reset();
+    pendingLetterContractId = c.id;
+    document.getElementById('l_subject').value = 'แจ้งกรรมสิทธิ์และส่งมอบทรัพย์สิน';
+    document.getElementById('l_recipient').value = c.parties || '';
+    document.getElementById('l_location').value = c.parties || '';
+    if(c.end) document.getElementById('l_effective').value = c.end;
+    showLetterModalContext(c);
+    letterOverlay.classList.add('open');
+    document.getElementById('l_no').focus();
+  }
+
+  function hideLetterModal(){ letterOverlay.classList.remove('open'); }
+  closeLetterModal.addEventListener('click', hideLetterModal);
+  cancelLetterBtn.addEventListener('click', hideLetterModal);
+  letterOverlay.addEventListener('click', (e)=>{ if(e.target===letterOverlay) hideLetterModal(); });
+
+  letterForm.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const id = 'l' + Date.now() + Math.random().toString(36).slice(2,7);
+    const record = {
+      id,
+      contractId: pendingLetterContractId,
+      no: document.getElementById('l_no').value.trim(),
+      date: document.getElementById('l_date').value,
+      subject: document.getElementById('l_subject').value.trim(),
+      recipient: document.getElementById('l_recipient').value.trim(),
+      refno: document.getElementById('l_refno').value.trim(),
+      refdate: document.getElementById('l_refdate').value,
+      location: document.getElementById('l_location').value.trim(),
+      equipment: document.getElementById('l_equipment').value.trim(),
+      effective: document.getElementById('l_effective').value
+    };
+    const saveBtn = document.getElementById('saveLetterBtn');
+    saveBtn.disabled = true; saveBtn.textContent = 'กำลังบันทึก…';
+    try{
+      if(sheetsUrl){
+        const linkedContract = record.contractId ? contracts.find(c=>c.id===record.contractId) : null;
+        const res = await postToSheets({action:'addLetter', record: {...record, linkedContractNo: linkedContract ? linkedContract.no : ''}});
+        if(!res || res.status!=='ok') throw new Error(res && res.message ? res.message : 'บันทึกไม่สำเร็จ');
+        await fetchAllFromSheets();
+        renderLetters(letterSearchInput.value);
+        showSheetsModeBanner();
+      } else {
+        const res = await store.set('letter:'+id, JSON.stringify(record), false);
+        if(!res) throw new Error('ไม่ได้รับการตอบกลับจากระบบจัดเก็บ');
+        letters.unshift(record);
+        renderLetters(letterSearchInput.value);
+        maybeShowFallbackBanner();
+      }
+      hideLetterModal();
+      hideLetterModalContext();
+      pendingLetterContractId = null;
+      toast('บันทึกหนังสือแล้ว');
+    }catch(err){
+      toast('บันทึกไม่สำเร็จ: ' + (err && err.message ? err.message : 'ไม่ทราบสาเหตุ'));
+    }finally{
+      saveBtn.disabled = false; saveBtn.textContent = 'บันทึกหนังสือ';
+    }
+  });
+
+  // ================= Letters: drawer =================
+  function openLetterDrawer(l){
+    const linkedContract = l.contractId ? contracts.find(c => c.id === l.contractId) : null;
+    drawer.innerHTML = `
+      <button class="drawer-close" id="drawerClose" aria-label="ปิด">&times;</button>
+      <h2>${escapeHtml(l.no||'—')}</h2>
+      <div class="sub">${escapeHtml(l.subject||'')}</div>
+      <dl>
+        <dt>เรียน</dt><dd>${escapeHtml(l.recipient||'—')}</dd>
+        <dt>วันที่ออกหนังสือ</dt><dd>${fmtDateDisplay(l.date)}</dd>
+        <dt>สถานที่</dt><dd>${escapeHtml(l.location||'—')}</dd>
+        <dt>รายละเอียดทรัพย์สิน</dt><dd>${escapeHtml(l.equipment||'—')}</dd>
+        <dt>มีผลตั้งแต่</dt><dd>${fmtDateNumericBE(l.effective)}</dd>
+        <dt>ผู้ลงนาม</dt><dd>${escapeHtml(LETTERHEAD.signername)} — ${escapeHtml(LETTERHEAD.signerpos)}</dd>
+        <dt>สัญญาต้นทาง</dt><dd>${linkedContract ? escapeHtml(linkedContract.no||'—') : (l.contractId ? 'ไม่พบสัญญา (อาจถูกลบแล้ว)' : 'ไม่ได้เชื่อมโยงกับสัญญา')}</dd>
+      </dl>
+      <div class="actions">
+        <button class="btn" id="printLetterBtn">พิมพ์เป็น PDF</button>
+        <button class="btn danger" id="deleteLetterBtn">ลบ</button>
+      </div>
+      ${linkedContract ? `
+      <div class="actions">
+        <button class="btn ghost" id="viewContractBtn" style="width:100%;">ดูสัญญาต้นทาง</button>
+      </div>` : ''}
+    `;
+    drawer.querySelector('#drawerClose').addEventListener('click', closeDrawer);
+    drawer.querySelector('#printLetterBtn').addEventListener('click', ()=>printLetter(l));
+    drawer.querySelector('#deleteLetterBtn').addEventListener('click', ()=>deleteLetter(l.id));
+    if(linkedContract){
+      drawer.querySelector('#viewContractBtn').addEventListener('click', ()=>{
+        closeDrawer();
+        switchToTab('contracts');
+        openDrawer(linkedContract);
+      });
+    }
+    drawerOverlay.classList.add('open');
+  }
+
+  // ================= Letters: formal print =================
+  function printLetter(l){
+    const bodyPara1 = `ตามที่${l.recipient ? ' '+l.recipient : 'ท่าน'}${l.refno ? ' ได้มีหนังสือที่ '+l.refno : ' ได้แจ้ง'}${l.refdate ? ' ลงวันที่ '+fmtThaiDate(l.refdate) : ''} ขอให้${LETTERHEAD.branch}ดำเนินการขยายเขตระบบจำหน่ายและไฟสาธารณะ ${l.location||'—'} โดย${LETTERHEAD.branch}เป็นผู้จัดหา${l.equipment ? ' '+l.equipment : 'อุปกรณ์ระบบไฟฟ้าดังกล่าว'} นั้น`;
+    const bodyPara2 = `บัดนี้${LETTERHEAD.branch}ได้ดำเนินการก่อสร้างแล้วเสร็จเรียบร้อยแล้ว จึงขอแจ้งให้ท่านทราบว่าทรัพย์สินระบบไฟฟ้าสาธารณะดังกล่าวเป็นกรรมสิทธิ์ของหน่วยงานท่าน พร้อมขอส่งมอบทรัพย์สินดังกล่าวให้หน่วยงานของท่านตั้งแต่วันที่ ${fmtDateNumericBE(l.effective)} เป็นต้นไป`;
+    const bodyPara3 = `สำหรับการบำรุงรักษาระบบไฟฟ้าสาธารณะดังกล่าว หากเกิดกรณีระบบจำหน่ายไฟฟ้าสาธารณะชำรุดเสียหาย ท่านจะต้องเป็นผู้รับผิดชอบทุกกรณี และดำเนินการซ่อมแซมให้อยู่ในสภาพปกติโดยเร็ว`;
+
+    printSheet.innerHTML = `
+      <div style="font-family:'Noto Sans Thai',sans-serif; color:#1E2A38; max-width:700px; margin:0 auto; padding:44px 28px; font-size:14px; line-height:1.9;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
+          <div class="emblem-placeholder">ตำแหน่ง<br>ตราหน่วยงาน</div>
+          <div style="text-align:right; font-size:13px;">
+            <div style="font-weight:600;">${escapeHtml(LETTERHEAD.branch)}</div>
+            <div style="color:#5C6B7A;">${escapeHtml(LETTERHEAD.branchaddr)}</div>
+          </div>
+        </div>
+
+        <div style="margin-top:18px;">ที่ ${escapeHtml(l.no||'—')}</div>
+        <div style="text-align:center; margin-top:10px;">${fmtThaiDate(l.date)}</div>
+
+        <div style="margin-top:22px;">เรื่อง&emsp;${escapeHtml(l.subject||'—')}</div>
+        <div style="margin-top:4px;">เรียน&emsp;${escapeHtml(l.recipient||'—')}</div>
+        ${l.refno ? `<div style="margin-top:4px;">อ้างถึง&emsp;หนังสือที่ ${escapeHtml(l.refno)}${l.refdate ? ' ลงวันที่ '+fmtThaiDate(l.refdate) : ''}</div>` : ''}
+
+        <div style="margin-top:20px; text-align:justify; text-indent:2em;">${escapeHtml(bodyPara1)}</div>
+        <div style="margin-top:14px; text-align:justify; text-indent:2em;">${escapeHtml(bodyPara2)}</div>
+        <div style="margin-top:14px; text-align:justify; text-indent:2em;">${escapeHtml(bodyPara3)}</div>
+
+        <div style="margin-top:14px; text-indent:2em;">จึงเรียนมาเพื่อโปรดทราบ</div>
+
+        <div style="margin-top:40px; text-align:center;">ขอแสดงความนับถือ</div>
+        <div style="margin-top:64px; text-align:center;">
+          <div>( ${escapeHtml(LETTERHEAD.signername)} )</div>
+          <div>${escapeHtml(LETTERHEAD.signerpos)}</div>
+        </div>
+
+        <div style="margin-top:60px; font-size:12px; color:#5C6B7A; border-top:1px solid #D8D3C8; padding-top:8px;">${escapeHtml(LETTERHEAD.dept)}</div>
+      </div>
+    `;
+    setTimeout(()=>window.print(), 50);
+  }
+
+  // ================= CSV export (for importing into SharePoint List) =================
+  function downloadCSV(filename, headers, rows){
+    const esc = v => {
+      const s = (v===null||v===undefined) ? '' : String(v);
+      if(/[",\n]/.test(s)) return '"' + s.replace(/"/g,'""') + '"';
+      return s;
+    };
+    const lines = [headers.map(esc).join(',')].concat(rows.map(r=>r.map(esc).join(',')));
+    const csv = '\uFEFF' + lines.join('\r\n'); // BOM so Excel/SharePoint reads Thai text correctly
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById('exportBtn').addEventListener('click', ()=>{
+    if(contracts.length === 0){ toast('ยังไม่มีข้อมูลสัญญาให้ส่งออก'); return; }
+    const headers = ['ชื่องาน','เลขที่สัญญา','คู่สัญญา','WBS','มูลค่า','วันที่เริ่ม','วันที่สิ้นสุด','จำนวนวันที่เหลือ','ระดับเตือน','สถานะ','เอกสารแนบ','ลิงก์ไฟล์แนบ'];
+    const rows = contracts.map(c=>{
+      const dLeft = daysLeft(c.end);
+      return [c.jobname, c.no, c.parties, c.wbs, c.value, c.start, c.end, dLeft===null?'':dLeft, warningLabel[warningLevel(dLeft)], c.status, c.file, c.fileUrl||''];
+    });
+    downloadCSV('ทะเบียนสัญญา.csv', headers, rows);
+    toast('ส่งออกไฟล์ CSV แล้ว');
+  });
+
+  document.getElementById('exportLetterBtn').addEventListener('click', ()=>{
+    if(letters.length === 0){ toast('ยังไม่มีข้อมูลหนังสือให้ส่งออก'); return; }
+    const headers = ['เลขที่หนังสือ','วันที่ออกหนังสือ','เรื่อง','เรียน','อ้างถึงเลขที่','อ้างถึงลงวันที่','สถานที่','รายละเอียดทรัพย์สิน','มีผลตั้งแต่','เลขที่สัญญาที่เชื่อมโยง'];
+    const rows = letters.map(l=>{
+      const linked = l.contractId ? contracts.find(c=>c.id===l.contractId) : null;
+      return [l.no, l.date, l.subject, l.recipient, l.refno, l.refdate, l.location, l.equipment, l.effective, linked ? linked.no : ''];
+    });
+    downloadCSV('หนังสือแจ้งกรรมสิทธิ์.csv', headers, rows);
+    toast('ส่งออกไฟล์ CSV แล้ว');
+  });
+
+  // ================= เชื่อมต่อ Google Sheets (โหมดทีม) =================
+  async function getSheetsUrl(forcePrompt){
+    let url = null;
+    try{
+      const res = await store.get(SHEETS_URL_KEY, false);
+      if(res && res.value) url = res.value;
+    }catch(e){ /* not set yet */ }
+
+    if(!url || forcePrompt){
+      const entered = window.prompt(
+        'วาง URL ของ Apps Script Web App ที่ deploy ไว้ (ลงท้ายด้วย /exec)' + (url ? '\n\nURL เดิม: '+url : ''),
+        url || ''
+      );
+      if(entered === null) return url; // ผู้ใช้กดยกเลิก — ใช้ค่าเดิมถ้ามี
+      const trimmed = entered.trim();
+      if(!trimmed) return null;
+      try{
+        await store.set(SHEETS_URL_KEY, trimmed, false);
+      }catch(e){ toast('บันทึก URL ไม่สำเร็จ: ' + (e && e.message ? e.message : '')); }
+      url = trimmed;
+    }
+    return url;
+  }
+
+  async function connectToSheets(forcePrompt){
+    const url = await getSheetsUrl(forcePrompt);
+    if(!url) { toast('ยังไม่ได้ตั้งค่า URL ของ Google Sheets'); return; }
+
+    // เก็บข้อมูลโหมดเดิมไว้เผื่อต้องย้ายขึ้น Sheets (เฉพาะตอนยังไม่เคยเชื่อมโหมดทีมมาก่อน)
+    const localContracts = sheetsUrl ? [] : contracts.slice();
+    const localLetters = sheetsUrl ? [] : letters.slice();
+
+    sheetsUrl = url;
+    const btn = document.getElementById('syncSheetsBtn');
+    const originalText = btn.textContent;
+    btn.disabled = true; btn.textContent = 'กำลังเชื่อมต่อ…';
+    try{
+      await fetchAllFromSheets();
+
+      if(contracts.length === 0 && letters.length === 0 && (localContracts.length > 0 || localLetters.length > 0)){
+        const migrate = confirm(`พบข้อมูลเดิมในเครื่องนี้ (สัญญา ${localContracts.length} รายการ, หนังสือ ${localLetters.length} รายการ) แต่ Google Sheets นี้ยังว่างอยู่\n\nต้องการย้ายข้อมูลเดิมขึ้น Google Sheets เลยไหม?`);
+        if(migrate){
+          const payload = {
+            type: 'sync',
+            contracts: localContracts.map(c=>{
+              const dLeft = daysLeft(c.end);
+              return { id:c.id, jobname:c.jobname, no:c.no, parties:c.parties, wbs:c.wbs, value:c.value, start:c.start, end:c.end, daysLeft: dLeft===null?'':dLeft, warningLabel: warningLabel[warningLevel(dLeft)], status:c.status, file:c.file, fileUrl:c.fileUrl||'' };
+            }),
+            letters: localLetters.map(l=>{
+              const linked = l.contractId ? localContracts.find(c=>c.id===l.contractId) : null;
+              return { id:l.id, contractId: l.contractId||'', no:l.no, date:l.date, subject:l.subject, recipient:l.recipient, refno:l.refno, refdate:l.refdate, location:l.location, equipment:l.equipment, effective:l.effective, linkedContractNo: linked?linked.no:'' };
+            })
+          };
+          const migRes = await postToSheets(payload);
+          if(migRes && migRes.status==='ok'){
+            await fetchAllFromSheets();
+            toast(`ย้ายข้อมูลขึ้น Google Sheets สำเร็จ — สัญญา ${migRes.contracts} รายการ, หนังสือ ${migRes.letters} รายการ`);
+          } else {
+            toast('ย้ายข้อมูลไม่สำเร็จ: ' + (migRes && migRes.message ? migRes.message : 'ไม่ทราบสาเหตุ'));
+          }
+        }
+      }
+
+      render(searchInput.value);
+      renderLetters(letterSearchInput.value);
+      showSheetsModeBanner();
+      if(contracts.length > 0 || letters.length > 0){
+        toast(`เชื่อมต่อ Google Sheets สำเร็จ — สัญญา ${contracts.length} รายการ, หนังสือ ${letters.length} รายการ`);
+      } else {
+        toast('เชื่อมต่อ Google Sheets สำเร็จ (ยังไม่มีข้อมูล)');
+      }
+    }catch(err){
+      sheetsUrl = null; // เชื่อมไม่สำเร็จ กลับไปโหมดข้อมูลในเครื่องเหมือนเดิม
+      toast('เชื่อมต่อ Google Sheets ไม่สำเร็จ: ' + (err && err.message ? err.message : 'ตรวจสอบ URL และการ deploy'));
+    }finally{
+      btn.disabled = false; btn.textContent = originalText;
+    }
+  }
+
+  document.getElementById('syncSheetsBtn').addEventListener('click', ()=> connectToSheets(false));
+  // คลิกขวาปุ่มนี้ เพื่อเปลี่ยน URL ที่เชื่อมอยู่ (เช่นสลับไปสเปรดชีตอื่น)
+  document.getElementById('syncSheetsBtn').addEventListener('contextmenu', (e)=>{
+    e.preventDefault();
+    connectToSheets(true);
+  });
+
+  document.getElementById('refreshBtn').addEventListener('click', async ()=>{
+    if(!sheetsUrl){ toast('ยังไม่ได้เชื่อมต่อ Google Sheets — กด "เชื่อมต่อ Google Sheets" ก่อน'); return; }
+    const btn = document.getElementById('refreshBtn');
+    btn.disabled = true;
+    try{
+      await fetchAllFromSheets();
+      render(searchInput.value);
+      renderLetters(letterSearchInput.value);
+      toast('ดึงข้อมูลล่าสุดแล้ว');
+    }catch(e){
+      toast('รีเฟรชไม่สำเร็จ: ' + (e && e.message ? e.message : ''));
+    }finally{
+      btn.disabled = false;
+    }
+  });
+
+  // ================= เริ่มโหลดข้อมูลตอนเปิดหน้า =================
+  async function init(){
+    try{
+      const res = await store.get(SHEETS_URL_KEY, false);
+      if(res && res.value) sheetsUrl = res.value;
+    }catch(e){ /* ยังไม่เคยตั้งค่า อยู่โหมดข้อมูลในเครื่องตามปกติ */ }
+
+    if(sheetsUrl){
+      try{
+        await fetchAllFromSheets();
+        render();
+        renderLetters();
+        showSheetsModeBanner();
+      }catch(e){
+        toast('เชื่อมต่อ Google Sheets ไม่สำเร็จ (' + (e && e.message ? e.message : '') + ') — สลับไปใช้ข้อมูลในเครื่องแทน');
+        sheetsUrl = null;
+        await loadContracts();
+        await loadLetters();
+      }
+    } else {
+      await loadContracts();
+      await loadLetters();
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>
